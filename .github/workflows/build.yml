@@ -35,6 +35,9 @@ jobs:
             echo "::warning::KEYSTORE_BASE64 secret is missing - updates will not install over old versions"
           fi
 
+      - name: Build number
+        run: echo "BUILD_NO=$(( ${{ github.run_number }} + 100 ))" >> $GITHUB_ENV
+
       - name: Choose where updates are published
         env:
           RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -51,6 +54,7 @@ jobs:
         env:
           LIVIFY_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           LIVIFY_UPDATE_REPO: ${{ env.UPDATE_REPO }}
+          LIVIFY_BUILD: ${{ env.BUILD_NO }}
           LIVIFY_LICENSE_URL: ${{ secrets.LICENSE_URL }}
         run: |
           chmod +x gradlew
@@ -60,8 +64,8 @@ jobs:
       - name: Publish APK for download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: livify-build-${{ github.run_number }}
-          name: Livify 1.0.${{ github.run_number }}
+          tag_name: livify-build-${{ env.BUILD_NO }}
+          name: Livify 1.0.${{ env.BUILD_NO }}
           files: Livify.apk
 
       - name: Publish APK to the public releases repo
@@ -70,6 +74,6 @@ jobs:
         with:
           repository: ${{ env.UPDATE_REPO }}
           token: ${{ secrets.RELEASES_TOKEN }}
-          tag_name: livify-build-${{ github.run_number }}
-          name: Livify 1.0.${{ github.run_number }}
+          tag_name: livify-build-${{ env.BUILD_NO }}
+          name: Livify 1.0.${{ env.BUILD_NO }}
           files: Livify.apk
